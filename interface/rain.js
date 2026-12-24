@@ -478,10 +478,18 @@ async function connect() {
   // The systems: those recording (status), else those set up (config).
   const systems = () => rec.status?.systemNames?.length ? rec.status.systemNames : [...(rec.config?.systems ?? []), ...(rec.config?.conventional ?? [])].map((s) => s.shortName);
   rec.on("status", () => setSystems(systems()));
-  rec.on("config", () => setSystems(systems()));
+  rec.on("config", () => {
+    setSystems(systems());
+    // (The system's id comes with the config, after the first time it's asked for.)
+    if (opts.system && listenSystem(opts.system) !== asked) relisten();
+  });
+  /** What `listen` names a system by: its id from Trunk Recorder Pro 0.8.3, whose client.js has `systemId`; its short name before. (0: no system's id.) */
+  const listenSystem = (short) => (client.systemId ? ([...(rec.config?.systems ?? []), ...(rec.config?.conventional ?? [])].find((s) => s.shortName === short)?.id ?? 0) : short);
+  let asked = null;
   relisten = () => {
     const want = opts.tgFilter.trim();
-    rec.listen({ voice: true, audio: !!opts.sound, system: opts.system || null, talkgroup: /^\d+$/.test(want) ? Number(want) : null });
+    asked = opts.system ? listenSystem(opts.system) : null;
+    rec.listen({ voice: true, audio: !!opts.sound, system: asked, talkgroup: /^\d+$/.test(want) ? Number(want) : null });
     // The control channel's messages come on the log topic.
     rec.subscribe(opts.cc === "off" ? [] : ["log"]);
     ccQueue.length = 0;
