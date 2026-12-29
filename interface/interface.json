@@ -1,7 +1,7 @@
 {
   "id": "trunk-rain",
   "name": "Vocoder Rain",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Live digital voice as digital rain: each 20 ms vocoder frame falls as a streak of its own bits, tagged with its talkgroup and talker, over a faint layer of the control channel's messages. A novelty.",
   "api": 1,
   "access": "listen",

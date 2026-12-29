@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.1]
+
+- One system chosen in the System menu works again on Trunk Recorder Pro 0.8.3 and later, which takes a system's id in
+  place of its short name. Earlier versions still work.
+
 ## [0.2.0]
 
 - Rain on a grid, one glyph a cell: falling frames write their glyphs into the cells they pass,
