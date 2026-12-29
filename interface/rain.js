@@ -477,11 +477,22 @@ async function connect() {
   };
   // The systems: those recording (status), else those set up (config).
   const systems = () => rec.status?.systemNames?.length ? rec.status.systemNames : [...(rec.config?.systems ?? []), ...(rec.config?.conventional ?? [])].map((s) => s.shortName);
-  rec.on("status", () => setSystems(systems()));
+  // What `listen` knows a system by: its id, or on a recorder before 0.8.3 its short name (undefined: not told yet).
+  const listenId = (short) => {
+    const i = rec.status?.systemNames?.indexOf(short) ?? -1;
+    return i < 0 ? undefined : rec.status.systemIds ? rec.status.systemIds[i] : short;
+  };
+  let heardAs; // the system last asked for, as listenId has it
+  rec.on("status", () => {
+    setSystems(systems());
+    if (opts.system && listenId(opts.system) !== heardAs) relisten();
+  });
   rec.on("config", () => setSystems(systems()));
   relisten = () => {
     const want = opts.tgFilter.trim();
-    rec.listen({ voice: true, audio: !!opts.sound, system: opts.system || null, talkgroup: /^\d+$/.test(want) ? Number(want) : null });
+    heardAs = opts.system ? listenId(opts.system) : null;
+    if (heardAs === undefined) rec.listen(false); // until the status names it
+    else rec.listen({ voice: true, audio: !!opts.sound, system: heardAs, talkgroup: /^\d+$/.test(want) ? Number(want) : null });
     // The control channel's messages come on the log topic.
     rec.subscribe(opts.cc === "off" ? [] : ["log"]);
     ccQueue.length = 0;
